@@ -1,0 +1,40 @@
+== evidence/coverage_baseline_original.xml
+file                     stmts  cov   stmt%  branches  cov  branch%  combined%
+__init__.py                  0    0  100.0%         0    0   100.0%     100.0%
+orders.py                   27   15   55.6%        10    3    30.0%      48.6%
+pricing.py                  23   15   65.2%        16    8    50.0%      59.0%
+TOTAL                       50   30   60.0%        26   11    42.3%      53.9%
+  statement coverage = 30/50 = 60.00 %
+  branch coverage    = 11/26 = 42.31 %
+  combined (term 'Cover') = (30 + 11) / (50 + 26) = 53.95 %
+
+== evidence/coverage_expanded_original.xml
+file                     stmts  cov   stmt%  branches  cov  branch%  combined%
+__init__.py                  0    0  100.0%         0    0   100.0%     100.0%
+orders.py                   27   27  100.0%        10   10   100.0%     100.0%
+pricing.py                  23   23  100.0%        16   16   100.0%     100.0%
+TOTAL                       50   50  100.0%        26   26   100.0%     100.0%
+  statement coverage = 50/50 = 100.00 %
+  branch coverage    = 26/26 = 100.00 %
+  combined (term 'Cover') = (50 + 26) / (50 + 26) = 100.00 %
+
+== evidence/coverage_starter_fixed.xml
+file                     stmts  cov   stmt%  branches  cov  branch%  combined%
+__init__.py                  0    0  100.0%         0    0   100.0%     100.0%
+orders.py                   27   15   55.6%        10    3    30.0%      48.6%
+pricing.py                  23   15   65.2%        16    8    50.0%      59.0%
+TOTAL                       50   30   60.0%        26   11    42.3%      53.9%
+  statement coverage = 30/50 = 60.00 %
+  branch coverage    = 11/26 = 42.31 %
+  combined (term 'Cover') = (30 + 11) / (50 + 26) = 53.95 %
+
+== evidence/coverage_final.xml
+file                     stmts  cov   stmt%  branches  cov  branch%  combined%
+__init__.py                  0    0  100.0%         0    0   100.0%     100.0%
+orders.py                   27   27  100.0%        10   10   100.0%     100.0%
+pricing.py                  23   23  100.0%        16   16   100.0%     100.0%
+TOTAL                       50   50  100.0%        26   26   100.0%     100.0%
+  statement coverage = 50/50 = 100.00 %
+  branch coverage    = 26/26 = 100.00 %
+  combined (term 'Cover') = (50 + 26) / (50 + 26) = 100.00 %
+
