@@ -1,0 +1,81 @@
+# Mutation round 1 — 2026-11-30 18:02:51
+python 3.12.15, timeout 60s, 23 mutants
+baseline commit: 2ad2b32
+baseline starter suite: 2 passed in 0.00s
+baseline full suite: 98 passed in 0.05s
+
+M01 relational bookstore/pricing.py:2  `subtotal < 0` -> `subtotal <= 0`
+    starter: survived   (2 passed in 0.00s; killing tests: 0)
+    full   : killed     (2 failed, 96 passed in 0.05s; killing tests: 2)
+M02 relational bookstore/pricing.py:4  `subtotal >= 10000` -> `subtotal > 10000`
+    starter: survived   (2 passed in 0.00s; killing tests: 0)
+    full   : killed     (2 failed, 96 passed in 0.06s; killing tests: 2)
+M03 relational bookstore/pricing.py:16  `subtotal >= 15000` -> `subtotal > 15000`
+    starter: survived   (2 passed in 0.00s; killing tests: 0)
+    full   : killed     (2 failed, 96 passed in 0.05s; killing tests: 2)
+M04 logical    bookstore/pricing.py:4  `premium and subtotal` -> `premium or subtotal`
+    starter: survived   (2 passed in 0.00s; killing tests: 0)
+    full   : killed     (18 failed, 80 passed in 0.08s; killing tests: 18)
+M05 logical    bookstore/pricing.py:20  `if express:` -> `if not express:`
+    starter: killed     (1 failed, 1 passed in 0.01s; killing tests: 1)
+    full   : killed     (17 failed, 81 passed in 0.07s; killing tests: 17)
+M06 constant   bookstore/pricing.py:5  `return 15` -> `return 10`
+    starter: survived   (2 passed in 0.00s; killing tests: 0)
+    full   : killed     (12 failed, 86 passed in 0.08s; killing tests: 12)
+M07 constant   bookstore/pricing.py:19  `return 500` -> `return 1000`
+    starter: survived   (2 passed in 0.00s; killing tests: 0)
+    full   : killed     (15 failed, 83 passed in 0.08s; killing tests: 15)
+M08 constant   bookstore/pricing.py:16  `15000` -> `16000`
+    starter: survived   (2 passed in 0.00s; killing tests: 0)
+    full   : killed     (3 failed, 95 passed in 0.05s; killing tests: 3)
+M09 arithmetic bookstore/pricing.py:26  `// 100` -> `/ 100`
+    starter: survived   (2 passed in 0.00s; killing tests: 0)
+    full   : killed     (5 failed, 93 passed in 0.06s; killing tests: 5)
+M10 arithmetic bookstore/pricing.py:27  `subtotal - discount` -> `subtotal + discount`
+    starter: survived   (2 passed in 0.00s; killing tests: 0)
+    full   : killed     (19 failed, 79 passed in 0.08s; killing tests: 19)
+M11 arithmetic bookstore/pricing.py:27  `shipping_fee(subtotal,` -> `shipping_fee(subtotal - discount,`
+    starter: survived   (2 passed in 0.00s; killing tests: 0)
+    full   : killed     (2 failed, 96 passed in 0.05s; killing tests: 2)
+M12 constant   bookstore/pricing.py:14  `subtotal < 0` -> `subtotal < -1`
+    starter: survived   (2 passed in 0.00s; killing tests: 0)
+    full   : killed     (8 failed, 90 passed in 0.06s; killing tests: 8)
+M23 logical    bookstore/pricing.py:8  `if coupon:` -> `if coupon or premium:`
+    starter: equivalent (2 passed in 0.00s; killing tests: 0)
+    full   : equivalent (98 passed in 0.04s; killing tests: 0)
+M13 relational bookstore/orders.py:12  `quantity <= 0` -> `quantity < 0`
+    starter: survived   (2 passed in 0.00s; killing tests: 0)
+    full   : killed     (1 failed, 97 passed in 0.06s; killing tests: 1)
+M14 relational bookstore/orders.py:14  `quantity > self.stock` -> `quantity >= self.stock`
+    starter: survived   (2 passed in 0.00s; killing tests: 0)
+    full   : killed     (2 failed, 96 passed in 0.05s; killing tests: 2)
+M15 relational bookstore/orders.py:12  `unit_price <= 0` -> `unit_price < 0`
+    starter: survived   (2 passed in 0.00s; killing tests: 0)
+    full   : killed     (1 failed, 97 passed in 0.05s; killing tests: 1)
+M16 logical    bookstore/orders.py:12  `self.stock or quantity` -> `self.stock and quantity`
+    starter: survived   (2 passed in 0.00s; killing tests: 0)
+    full   : killed     (2 failed, 96 passed in 0.06s; killing tests: 2)
+M17 logical    bookstore/orders.py:10  `order_id in self.orders` -> `order_id not in self.orders`
+    starter: killed     (1 failed, 1 passed in 0.01s; killing tests: 1)
+    full   : killed     (26 failed, 72 passed in 0.10s; killing tests: 26)
+M18 constant   bookstore/orders.py:30  `!= 'PLACED'` -> `!= 'SHIPPED'`
+    starter: survived   (2 passed in 0.00s; killing tests: 0)
+    full   : killed     (8 failed, 90 passed in 0.06s; killing tests: 8)
+M19 arithmetic bookstore/orders.py:17  `-= quantity` -> `+= quantity`
+    starter: killed     (1 failed, 1 passed in 0.01s; killing tests: 1)
+    full   : killed     (14 failed, 84 passed in 0.07s; killing tests: 14)
+M20 arithmetic bookstore/orders.py:32  `+= order` -> `-= order`
+    starter: survived   (2 passed in 0.00s; killing tests: 0)
+    full   : killed     (3 failed, 95 passed in 0.06s; killing tests: 3)
+M21 logical    bookstore/orders.py:9  `express=False` -> `express=True`
+    starter: survived   (2 passed in 0.00s; killing tests: 0)
+    full   : killed     (4 failed, 94 passed in 0.06s; killing tests: 4)
+M22 relational bookstore/orders.py:24  `!= 'PLACED'` -> `== 'PLACED'`
+    starter: survived   (2 passed in 0.00s; killing tests: 0)
+    full   : killed     (6 failed, 92 passed in 0.06s; killing tests: 6)
+
+git diff --exit-code bookstore/: clean (all mutants removed)
+
+## Summary
+starter: killed=3, survived=19, equivalent=1, invalid=0, timeout=0 | mutation score = 3/(3+19) = 13.6 %
+full   : killed=22, survived=0, equivalent=1, invalid=0, timeout=0 | mutation score = 22/(22+0) = 100.0 %

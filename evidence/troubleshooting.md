@@ -1,0 +1,17 @@
+# Troubleshooting log
+
+Problems that came up during the project, how they were found, and what was done. Nothing was hidden or rerun
+silently. Where a run was repeated, the earlier output is kept in `evidence/`.
+
+| # | Phase | Problem | Diagnosis | Resolution |
+|---|---|---|---|---|
+| T1 | 0 | `python3.12` not found; only Python 3.14.0 installed | `which python3.12` → not found; the CI workflow requires 3.12 | Installed CPython 3.12.15 with `uv python install 3.12` and created `.venv` from it, so local and CI versions match |
+| T2 | 0 | macOS `.DS_Store` was included in the first commit | `git ls-files` showed `.DS_Store`, which is not in the starter ZIP | Removed it from the baseline commit **before the first push** (`git rm --cached`, `commit --amend`, re-tag). `.DS_Store` was added to `.gitignore` in the next commit. The pushed `baseline` (`af364b0`) contains exactly the 8 files of the starter ZIP. |
+| T3 | A | Duplicate files `"<name> 2.txt"`, `".coverage 2"`, `".git/index 2"` appeared | The project folder is on the iCloud-synced Desktop; iCloud creates conflict copies | Verified with `cmp` that every copy was byte-identical to its original, deleted the copies, `git fsck` reported no problems. The user chose to keep the project on the Desktop. |
+| T4 | A | `tools/traceability.py` failed with `ModuleNotFoundError: No module named 'bookstore'` | Running a script puts `tools/` (not the repo root) on `sys.path`, unlike `python -m pytest` | The script inserts the repository root into `sys.path` |
+| T5 | A | Traceability counted docstring ID ranges (e.g. `BV-03..BV-09`) for every parametrized case | Visible in the first generated matrix (BV-03 attributed to 9 tests) | IDs in a case's own parametrize id take priority; docstring IDs only add ID kinds the case id does not name |
+| T6 | A | Re-taking screenshot S02 with a long one-line command failed (`argument -p: expected one argument`, `command not found: --force`) | The terminal wrapped the pasted command, splitting `-p no:cacheprovider` and `--force` onto new lines; a temporary worktree was left behind | Removed the worktree (`git worktree remove --force`, `prune`) and added `tools/run_baseline.sh`, so the check is one short command |
+| T7 | A | Screenshot S02 (first version) showed `configfile: pytest.ini` | `git checkout baseline` keeps untracked files, so the later `pytest.ini` was still present | `tools/run_baseline.sh` runs the baseline in a clean temporary `git worktree`; S02/S02a were retaken with it |
+| T8 | B1 | One failing test was a test error, not a defect | `test_cancel_restores_only_that_orders_quantity` expected 6, but 10 − 4 − 3 + 4 = 7 | Documented as TB1 in `docs/03_defects.md` and corrected in its own commit (`2d7028e`) **before** any code fix |
+| T9 | B3 | First mutation run printed an empty summary column | The summary regex looked for lines starting with `=`, which `pytest -q` does not print | Fixed the parser and reran round 1. The kill/survive classifications of the first attempt were identical (same 3/22 and 22/22 scores); its output is kept in `troubleshooting_06_mutation_round1_attempt1.txt`. Equivalent mutant M23 and the "line run by starter" column were added before the rerun. |
+| T10 | B3 | Possible stale bytecode during mutation testing | `.pyc` validity is checked by source mtime (1 s) + size; a same-size mutant restored within one second could be served from a stale cache | Mutant runs use `PYTHONDONTWRITEBYTECODE=1`, and `bookstore/__pycache__` is deleted before each pytest run |
