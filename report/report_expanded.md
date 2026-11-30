@@ -937,9 +937,9 @@ hide the symptom.
 - **CI.** Every push after the fixes, except the intentional fault in Run 2, was green on a fresh runner.
 - The flaky example itself is kept only in `flaky_demo/`, outside `testpaths`, as documentation.
 
-**[MISSING SCREENSHOT S12]** — S12 — 10 shuffled runs before the repair
+![S12 — 10 shuffled runs before the repair](../evidence/screenshots/S12_flaky_before_10runs.png){width=100%}
 
-**[MISSING SCREENSHOT S13]** — S13 — 10 shuffled runs after the repair
+![S13 — 10 shuffled runs after the repair](../evidence/screenshots/S13_flaky_after_10runs.png){width=100%}
 
 # 11. Conclusion
 
