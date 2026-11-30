@@ -1,0 +1,10 @@
+# git log --oneline --decorate (regenerated 2026-11-30 22:40; the original B1 copy was lost, see troubleshooting T11)
+9d2c2ff (HEAD -> main, origin/main, origin/HEAD) Add flaky-test investigation: order-dependent demo, repair and 10-run evidence
+c95ac83 Add CI screenshots S07, S09, S10
+3a9dce5 Record CI runs 1-3 (green, red, green) and screenshots S08, S11
+7afc9d3 CI demo: revert injected fault
+2734ba1 CI demo: inject temporary fault (to be reverted)
+971a76a Add CI documentation and screenshots S06, S14
+b9994aa Add mutation experiment: 23 mutants, rounds 1 and 2
+2ad2b32 Add coverage measurements, coverage_calc tool and coverage analysis
+f8c83a9 (tag: fixed) Document defects D1-D3 and test error TB1; record final test run

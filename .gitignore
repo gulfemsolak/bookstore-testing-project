@@ -6,3 +6,5 @@ htmlcov/
 .venv/
 .DS_Store
 !evidence/htmlcov/
+report/reference.docx
+report/*.tmp
