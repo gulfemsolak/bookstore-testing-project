@@ -59,7 +59,8 @@ def test_cancel_restores_only_that_orders_quantity(shop):
     shop.place("O1", "BOOK-A", 4, 100)
     shop.place("O2", "BOOK-A", 3, 100)
     shop.cancel("O1")
-    assert shop.stock["BOOK-A"] == 6  # 10 - 4 - 3 + 4
+    # 10 - 4 - 3 + 4 = 7 (restoring nothing would give 3, restoring both orders would give 10)
+    assert shop.stock["BOOK-A"] == 7
     assert shop.orders["O2"]["status"] == "PLACED"
 
 
