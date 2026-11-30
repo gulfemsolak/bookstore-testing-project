@@ -1,0 +1,17 @@
+# flaky_demo/test_flaky_after.py: 10 runs with shuffled order — 2026-11-30 22:34:22
+python 3.12.15; tests: test_initial_stock_available, test_place_order, test_cancel_order
+
+| Run | Seed | Execution order | Result | Failed tests |
+|---|---|---|---|---|
+| 1 | 2027 | cancel_order → place_order → initial_stock_available | PASS | — |
+| 2 | 2028 | cancel_order → initial_stock_available → place_order | PASS | — |
+| 3 | 2029 | initial_stock_available → place_order → cancel_order | PASS | — |
+| 4 | 2030 | initial_stock_available → cancel_order → place_order | PASS | — |
+| 5 | 2031 | place_order → initial_stock_available → cancel_order | PASS | — |
+| 6 | 2032 | cancel_order → place_order → initial_stock_available | PASS | — |
+| 7 | 2033 | cancel_order → initial_stock_available → place_order | PASS | — |
+| 8 | 2034 | cancel_order → place_order → initial_stock_available | PASS | — |
+| 9 | 2035 | cancel_order → initial_stock_available → place_order | PASS | — |
+| 10 | 2036 | cancel_order → place_order → initial_stock_available | PASS | — |
+
+Summary: 10/10 runs passed, 0/10 failed. Distinct orders observed: 5.

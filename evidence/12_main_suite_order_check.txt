@@ -1,0 +1,9 @@
+# Main suite order-independence check: 98 tests, python -m pytest <node ids in given order>
+| Run | Seed | Order | Result |
+|---|---|---|---|
+| 1 | reverse | first: test_order_reduces_stock | 98 passed in 0.04s |
+| 2 | 3001 | first: test_negative_subtotal_rejected_by_all_pricing_functions[p1c | 98 passed in 0.03s |
+| 3 | 3002 | first: test_invalid_order_rejected_without_side_effects[EP-Q1-qty-n | 98 passed in 0.03s |
+| 4 | 3003 | first: test_shipping_decision_table_fee[DTS-R3-M1-ge15000-nonpremiu | 98 passed in 0.04s |
+| 5 | 3004 | first: test_discount_decision_table_total[DTD-R3-M3-nonpremium-ge10 | 98 passed in 0.03s |
+| 6 | 3005 | first: test_subtotal_boundaries[BV-09-15001-free] | 98 passed in 0.03s |
