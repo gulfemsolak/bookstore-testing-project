@@ -1,17 +1,16 @@
 ---
 title: "Online Bookstore — Test Engineering Project Report"
-subtitle: "Software Testing — individual project"
-author: "Gülfem Solak — Student ID 230315011"
-date: "30 November 2026"
+subtitle: "Software Testing — joint project"
+author: "Gülfem Solak (230315011), Heval Söğüt (220315060)"
+date: "21 December 2026"
 ---
 
 | | |
 |---|---|
-| **Name** | Gülfem Solak |
-| **Student ID** | 230315011 |
+| **Students** | Gülfem Solak (230315011); Heval Söğüt (220315060) |
 | **Course** | Software Testing — Online Bookstore three-week test engineering project |
-| **Repository** | https://github.com/gulfemsolak/bookstore-testing-project (private; tags `baseline`, `fixed`) |
-| **Date** | 30 November 2026 |
+| **Repository** | https://github.com/gulfemsolak/bookstore-testing-project (public; tags `baseline`, `fixed`) |
+| **Date** | 21 December 2026 |
 
 ```{=openxml}
 <w:p><w:r><w:br w:type="page"/></w:r></w:p>
@@ -27,7 +26,7 @@ date: "30 November 2026"
 
 # 1. Contribution statement
 
-This is an individual project. All work was done by Gülfem Solak: the test design (equivalence partitions,
+This is a joint project by Gülfem Solak and Heval Söğüt. It covers the test design (equivalence partitions,
 boundary values, decision tables, state-transition table), the test implementation, the defect analysis and fixes,
 the coverage and mutation experiments, the CI runs, the flaky-test investigation, and this report.
 
@@ -333,7 +332,8 @@ That file also lists every design ID defined here that **no** test references (t
 - `tests/test_starter.py`: left unchanged.
 
 **Conventions.**
-- **Independence.** `tests/conftest.py` gives every test a **fresh** `Bookstore` (BOOK-A 10, BOOK-B 3, BOOK-Z 0).
+- **Independence.** `tests/conftest.py` gives each test a **fresh** `Bookstore` (BOOK-A 10, BOOK-B 3, BOOK-Z 0);
+  one test builds its own.
   No mutable state is shared, so any test order gives the same result (Section 10).
 - **Readable ids.** `pytest.mark.parametrize` ids carry the design IDs, e.g. `DTD-R3-M3-nonpremium-ge10000-coupon`,
   `BV-13-qty-equals-stock`, `ST-09-shipped-cancel`.
@@ -348,8 +348,13 @@ That file also lists every design ID defined here that **no** test references (t
   and writes `docs/02_traceability.md`. That file also lists every design ID in the design document that **no**
   test references. The result is **none**.
 
-**Result:** 98 collected tests (96 tagged + 2 unchanged starter tests). All 12 requirements and all 85 design IDs
+**Result:** 99 collected tests (97 tagged + 2 unchanged starter tests). All 12 requirements and all 85 design IDs
 are covered.
+
+The 99th test, `test_store_does_not_modify_callers_stock_dict`, was added after the runs recorded in Sections 6–10,
+which therefore show 98 tests. It checks that placing an order does not change the stock dictionary passed in by the
+caller, and it fails if the `dict(stock)` copy in the constructor is removed. The brief does not state this behaviour
+explicitly, so it is a robustness check related to REQ-O3.
 
 | Requirement | # tests | Design IDs exercised |
 |---|---|---|
@@ -360,7 +365,7 @@ are covered.
 | REQ-P5 | 31 | BV-02, BV-02b, BV-03, BV-04, BV-05, BV-06, BV-07, BV-07b, BV-08, BV-08b, BV-09, DTD-M1, DTD-M2, DTD-M3, DTD-M4, DTD-R1, DTD-R2, DTD-R3, DTD-R4, DTD-R5, DTD-R6, DTD-R7, DTD-R8, DTS-M1, DTS-M2, DTS-M3, DTS-M4, DTS-R1, DTS-R2, DTS-R3, DTS-R4, DTS-R5, DTS-R6, DTS-R7, DTS-R8, SC-01, SC-02, SC-03, SC-04 |
 | REQ-O1 | 18 | BV-10, BV-11, BV-12, BV-13, BV-14, BV-15, BV-16, BV-17, EP-I1, EP-I2, EP-K1, EP-K2, EP-Q1, EP-Q2, EP-Q3, EP-SK1, EP-SK2, EP-U1, EP-U2, ST-02, ST-07, ST-10, ST-13 |
 | REQ-O2 | 13 | BV-10, BV-14, BV-15, BV-17, EP-I2, EP-K1, EP-Q1, EP-Q3, EP-SK2, EP-U1, ST-02, ST-07, ST-10, ST-13 |
-| REQ-O3 | 8 | BV-11, BV-12, BV-13, BV-16, EP-I1, EP-K2, EP-Q2, EP-SK1, EP-U2, SC-03, SC-04, ST-01 |
+| REQ-O3 | 9 | BV-11, BV-12, BV-13, BV-16, EP-I1, EP-K2, EP-Q2, EP-SK1, EP-U2, SC-03, SC-04, ST-01 |
 | REQ-O4 | 7 | EP-L1, ST-05, ST-06, ST-08, ST-09, ST-11, ST-12 |
 | REQ-O5 | 5 | EP-L1, SC-05, ST-05, ST-06, ST-12 |
 | REQ-O6 | 7 | EP-I2, ST-08, ST-09, ST-10, ST-11, ST-12, ST-13 |
@@ -989,7 +994,7 @@ From the repository root (`bookstore_project/`), with Python 3.12:
 ```bash
 python3.12 -m venv .venv && source .venv/bin/activate
 python -m pip install -r requirements.txt
-python -m pytest -v                                         # 98 passed
+python -m pytest -v                                         # 99 passed
 python -m pytest --cov=bookstore --cov-branch --cov-report=term-missing --cov-report=xml
 python tools/coverage_calc.py coverage.xml                  # statement 50/50, branch 26/26
 bash tools/run_baseline.sh                                  # starter suite on tag `baseline`: 2 passed, 54 %

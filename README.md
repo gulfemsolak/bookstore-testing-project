@@ -4,7 +4,7 @@ Systematic testing of a small Python bookstore (pricing + order lifecycle): blac
 decision tables, state-transition table), defect discovery and correction, coverage, a mutation experiment,
 CI on GitHub Actions and a flaky-test investigation.
 
-Author: Gülfem Solak (230315011), individual project.
+Authors: Gülfem Solak (230315011) and Heval Söğüt (220315060), joint project.
 Repository: https://github.com/gulfemsolak/bookstore-testing-project (tags: `baseline` = untouched starter code,
 `fixed` = corrected code).
 
