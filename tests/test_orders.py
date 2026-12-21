@@ -4,6 +4,8 @@ Fixture inventory (tests/conftest.py): BOOK-A = 10, BOOK-B = 3, BOOK-Z = 0.
 """
 import pytest
 
+from bookstore.orders import Bookstore
+
 
 # ---------------------------------------------------------------------------
 # Valid orders: stock decreases, total stored, status PLACED
@@ -63,6 +65,16 @@ def test_multiple_orders_accumulate_stock_reduction(shop):
     shop.place("O2", "BOOK-B", 1, 100)
     assert shop.stock["BOOK-B"] == 0
     assert set(shop.orders) == {"O1", "O2"}
+
+
+@pytest.mark.req("REQ-O3")
+def test_store_does_not_modify_callers_stock_dict():
+    """EP-Q2: placing an order reduces the store's stock, not the dict the caller passed in."""
+    initial = {"BOOK-A": 10}
+    store = Bookstore(initial)
+    store.place("O1", "BOOK-A", 4, 100)
+    assert store.stock["BOOK-A"] == 6
+    assert initial == {"BOOK-A": 10}
 
 
 # ---------------------------------------------------------------------------
