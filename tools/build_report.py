@@ -91,12 +91,16 @@ def main():
     text = text.replace("<br>", "; ")
     text = text.replace("\n# 1. ", PAGE_BREAK + TOC + PAGE_BREAK + "\n# 1. ", 1)
 
-    missing = []
+    missing, figures = [], []
 
     def image(m):
         caption, rel = m.group(1), m.group(2)
         if (REPORT / rel).exists():
-            return f"![{caption}]({rel}){{width=100%}}"
+            # "S08 — text" -> "Figure N: text (S08)"; the S-id links the figure to evidence/screenshots/
+            sid, _, text_ = caption.partition(" — ")
+            figures.append(sid)
+            text_ = text_[:1].upper() + text_[1:]
+            return f"![Figure {len(figures)}: {text_ or sid} ({sid})]({rel}){{width=100%}}"
         sid = re.search(r"S\d+[a-z]?", Path(rel).name)
         missing.append(Path(rel).name)
         return f"**[MISSING SCREENSHOT {sid.group(0) if sid else rel}]** — {caption}"
@@ -107,6 +111,7 @@ def main():
                           extra_args=[f"--resource-path={REPORT}"])
     add_table_borders(OUT)
     print(f"wrote {OUT.relative_to(ROOT)} ({OUT.stat().st_size // 1024} KiB) from {EXPANDED.relative_to(ROOT)}")
+    print(f"figures: {len(figures)} ({', '.join(figures)})")
     print("missing screenshots: " + (", ".join(missing) if missing else "none"))
     return 1 if missing else 0
 

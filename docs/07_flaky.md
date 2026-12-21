@@ -55,7 +55,10 @@ assumed.
 | 10 | 2036 | cancel_order → place_order → initial_stock_available | FAIL | cancel_order, initial_stock_available |
 
 **1 / 10 runs passed, 9 / 10 failed**, across 5 distinct orders. Every observed result matches the theoretical
-table above. The second passing order (P → C → I) was not drawn by these seeds.
+table above. The second passing order (P → C → I) was not drawn by these seeds. The terminal output of the
+10 runs before the repair:
+
+![S12 — 10 shuffled runs before the repair](../evidence/screenshots/S12_flaky_before_10runs.png)
 
 ## 3. Repair
 
@@ -84,7 +87,10 @@ hide the symptom.
 | 9 | 2035 | cancel_order → initial_stock_available → place_order | PASS | — |
 | 10 | 2036 | cancel_order → place_order → initial_stock_available | PASS | — |
 
-**10 / 10 runs passed**, including every order that failed before.
+**10 / 10 runs passed**, including every order that failed before. The terminal output of the same 10 runs
+after the repair:
+
+![S13 — 10 shuffled runs after the repair](../evidence/screenshots/S13_flaky_after_10runs.png)
 
 ## 4. Why no unstable test remains in the final suite
 

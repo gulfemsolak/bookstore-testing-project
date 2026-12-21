@@ -83,6 +83,11 @@ The killing test **node ids** for every mutant are listed in `mutation/results_r
 | Starter (2 tests) | 3 | 19 | 1 | 0 | 0 | 3 / (3 + 19) = **13.6 %** |
 | Full (98 tests) | 22 | 0 | 1 | 0 | 0 | 22 / (22 + 0) = **100.0 %** |
 
+The summary lines printed by `mutation/run_mutation.py` are shown below for both rounds. The counts and scores
+in the table above are taken from these lines (round 2 is discussed in Section 3):
+
+![S14 — mutation round 1 and round 2 summaries](../evidence/screenshots/S14_mutation_summary.png)
+
 ### Equivalent mutant M23
 
 `if coupon:` → `if coupon or premium:` (pricing.py:8). Line 8 is reachable **only when `premium` is False**: for

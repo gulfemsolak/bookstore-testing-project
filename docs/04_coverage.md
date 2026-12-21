@@ -36,6 +36,12 @@ Per file, starter suite (a and b are identical):
 The three corrections (D1–D3) changed operators inside existing conditions, not the control structure, so the
 number of statements and branches stayed at 50 / 26 and the starter suite's coverage did not change (a = b).
 
+Row c is the final measurement. The terminal report below shows `Miss = 0` and `BrPart = 0` for both files, i.e.
+all 50 statements and all 26 branch outcomes were executed (the XML counts are converted to percentages with
+`tools/coverage_calc.py`, `evidence/05b_coverage_calc.txt`):
+
+![S06 — final coverage report (corrected code, full suite)](../evidence/screenshots/S06_final_coverage.png)
+
 ## 3. What the starter suite missed
 
 Missing lines from `term-missing` (baseline): `orders.py 11, 13, 15, 23-26, 29-33` and
