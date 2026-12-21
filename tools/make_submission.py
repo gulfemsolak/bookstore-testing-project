@@ -31,7 +31,7 @@ def excluded(rel):
     p = PurePosixPath(rel)
     return (any(part in EXCLUDED_PARTS for part in p.parts) or p.name in EXCLUDED_NAMES
             or p.suffix in EXCLUDED_SUFFIXES or (len(p.parts) == 1 and p.name in {"coverage.xml"})
-            or p.parts[0] == "htmlcov")
+            or p.parts[0] == "htmlcov" or p.name.startswith("~$"))  # ~$*: Office lock files
 
 
 def main():
