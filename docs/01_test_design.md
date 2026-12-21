@@ -13,7 +13,7 @@ All test cases in this document are derived **only from the functional requireme
 | `order_total(subtotal, premium, coupon, express)` | Returns subtotal − ⌊subtotal × rate / 100⌋ + shipping, in cents. |
 | `Bookstore(stock)` | `stock` is a dict SKU → nonnegative int. State is exposed via `.stock` and `.orders`. |
 | `place(order_id, sku, quantity, unit_price, premium=False, coupon=False, express=False)` | Order subtotal = `quantity × unit_price`. Returns the total. Stores `{'sku', 'quantity', 'total', 'status'}`. |
-| `ship(order_id)`, `cancel(order_id)` | Change the status as in the state table (Section 5). |
+| `ship(order_id)`, `cancel(order_id)` | Change the status as in the state-transition table below. |
 
 REQ-P1 ("negative subtotals raise `ValueError`") applies to **every** pricing function that receives a subtotal.
 
@@ -47,7 +47,7 @@ They are never computed with a formula copied from the code.
 | EP-I2 | order ID | already used (any status) | invalid | `ValueError`, no state change | REQ-O1, REQ-O2 |
 | EP-SK1 | SKU | exists in inventory | valid | order placed | REQ-O1 |
 | EP-SK2 | SKU | unknown | invalid | `ValueError`, no state change | REQ-O1, REQ-O2 |
-| EP-L1 | order ID for ship/cancel | known | valid | transition rules (Section 5) | REQ-O4–O6 |
+| EP-L1 | order ID for ship/cancel | known | valid | transition rules (state-transition table) | REQ-O4–O6 |
 | EP-L2 | order ID for ship/cancel | unknown | invalid | `KeyError` | REQ-O7 |
 
 Representative values (valid): subtotal 5 000 (EP-S2), 12 000 (EP-S3), 20 000 (EP-S4). Invalid: subtotal −500 (EP-S1),

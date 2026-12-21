@@ -1,8 +1,8 @@
 """Build report/Bookstore_Test_Report.docx from report/report.md.
 
 Pre-processing (written to report/report_expanded.md, so the converted text can be inspected):
-- `{{include:<path>}}` inserts a document from the repository with its H1 removed and every heading demoted one
-  level; `{{include:<path>|# Heading}}` replaces the removed H1 with the given heading.
+- `{{include:<path>}}` inserts a document from the repository with its H1 removed (its ## headings become
+  subsections of the report section and are renumbered N.1, N.2, ...); `{{include:<path>|# Heading}}` replaces the removed H1 with the given heading.
 - `{{traceability_summary}}` inserts requirement -> #tests -> design IDs from docs/02_traceability.md.
 - Images whose file does not exist are replaced by a visible `[MISSING SCREENSHOT Sxx]` placeholder and listed.
 - After the title-page table: page break, a Word TOC field (marked dirty, so Word offers to update it), page break.
@@ -68,7 +68,6 @@ def include(path, heading):
                 if heading:
                     out.append(heading)
                 continue
-            line = "#" + line
         out.append(line)
     return "\n".join(out)
 
@@ -84,17 +83,46 @@ def traceability_summary():
     return "\n".join(rows)
 
 
+def renumber(text):
+    """Number included subsections after their report section: '## 2. X' under '# 4.' -> '## 4.3 X'.
+
+    Each docs/ file numbers its own headings from 0 or 1; in the report they become N.1, N.2, ... in order, and a
+    numbered H3 'a.b X' becomes 'N.m.b X'. Unnumbered headings (e.g. '## D1 — ...') are left as they are.
+    """
+    out, in_code, sec, sub = [], False, None, 0
+    for line in text.splitlines():
+        if line.startswith("```"):
+            in_code = not in_code
+        elif not in_code:
+            if m := re.match(r"# (\d+)\. ", line):
+                sec, sub = m.group(1), 0
+            elif line.startswith("# "):
+                sec = None
+            elif sec and (m := re.match(r"## \d+\. (.*)", line)):
+                sub += 1
+                line = f"## {sec}.{sub} {m.group(1)}"
+            elif sec and sub and (m := re.match(r"### \d+\.(\d+) (.*)", line)):
+                line = f"### {sec}.{sub}.{m.group(1)} {m.group(2)}"
+        out.append(line)
+    return "\n".join(out) + "\n"
+
+
 def main():
     text = SRC.read_text(encoding="utf-8")
     text = re.sub(r"\{\{include:([^}|]+)(?:\|([^}]+))?\}\}", lambda m: include(m.group(1), m.group(2)), text)
     text = text.replace("{{traceability_summary}}", traceability_summary())
     text = text.replace("<br>", "; ")
-    text = text.replace("\n# 1. ", PAGE_BREAK + TOC + PAGE_BREAK + "\n# 1. ", 1)
+    text = renumber(text)
+    # Cover page, then the table of contents on its own page, then the executive summary (or section 1)
+    anchor = "\n# Executive summary" if "\n# Executive summary" in text else "\n# 1. "
+    text = text.replace(anchor, PAGE_BREAK + TOC + PAGE_BREAK + anchor, 1)
 
     missing, figures = [], []
 
     def image(m):
         caption, rel = m.group(1), m.group(2)
+        if rel.startswith("img/"):  # cover logo etc.: not a numbered figure
+            return m.group(0)
         if (REPORT / rel).exists():
             # "S08 — text" -> "Figure N: text (S08)"; the S-id links the figure to evidence/screenshots/
             sid, _, text_ = caption.partition(" — ")

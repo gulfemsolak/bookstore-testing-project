@@ -1,22 +1,58 @@
----
-title: "Online Bookstore — Test Engineering Project Report"
-subtitle: "Software Testing — joint project"
-author: "Gülfem Solak (230315011), Heval Söğüt (220315060)"
-date: "21 December 2026"
----
+::: {custom-style="Title"}
+![](img/logo.png){width=35%}
+:::
+
+::: {custom-style="Title"}
+Online Bookstore Project Report
+:::
+
+::: {custom-style="Subtitle"}
+Software Testing
+:::
 
 | | |
 |---|---|
-| **Students** | Gülfem Solak (230315011); Heval Söğüt (220315060) |
-| **Course** | Software Testing — Online Bookstore three-week test engineering project |
+| **Students** | Gülfem Solak, Heval Söğüt |
+| **Student IDs** | 230315011, 220315060 |
+| **Course** | Software Testing |
 | **Repository** | https://github.com/gulfemsolak/bookstore-testing-project (public; tags `baseline`, `fixed`) |
-| **Date** | 21 December 2026 |
+
+# Executive summary
+
+This report documents a three-week test engineering project on the Online Bookstore Python application
+(`bookstore/pricing.py`, `bookstore/orders.py`). The functional requirements in the project brief were used as the
+test oracle. The supplied implementation was treated as a system under test, not as the specification.
+
+| Area | Result |
+|---|---|
+| Test design | 23 equivalence partitions, 20 boundary values and 5 special cases, complete and reduced decision tables for discount and shipping (8 → 4 rules each), 13-row state-transition table |
+| Test suite | 99 tests (97 new + 2 unchanged starter tests), every test mapped to a requirement; all 12 requirements and all 85 design IDs covered |
+| Defects | 6 failures on the original code → **3 real defects** (D1–D3) and 1 test error (TB1); each defect fixed in its own commit |
+| Coverage | Starter suite: statement **60.0 %**, branch **42.3 %**. Final suite: statement **100.0 %**, branch **100.0 %** |
+| Mutation | 23 mutants (1 equivalent). Mutation score: starter **13.6 %**, expanded **100.0 %** |
+| CI | 3 GitHub Actions runs recorded: green → red (injected fault, 4 failed) → green after revert |
+| Flaky test | Order-dependent demo: **1/10** runs passed before the repair, **10/10** after |
+
+Key findings:
+
+- Boundary-value and state-transition tests found all three defects. Equivalence-class tests with mid-range values
+  did not.
+- 100 % statement and branch coverage did not guarantee fault detection. The expanded suite reached 100 %/100 % on
+  the original code while 3 defects were present.
+- Mutation score separated the two suites far more clearly than coverage did (13.6 % vs 100 %).
+
+A checklist mapping every item of the brief to the section that addresses it is given in Appendix C.
 
 # 1. Contribution statement
 
-This is a joint project by Gülfem Solak and Heval Söğüt. It covers the test design (equivalence partitions,
-boundary values, decision tables, state-transition table), the test implementation, the defect analysis and fixes,
-the coverage and mutation experiments, the CI runs, the flaky-test investigation, and this report.
+This project was carried out jointly by Gülfem Solak (230315011) and Heval Söğüt (220315060). Both members worked
+together on every phase of the project: the test design (equivalence partitions, boundary values, decision tables
+and the state-transition table), the test implementation and traceability, the defect analysis and fixes, the
+coverage and mutation experiments, the CI runs, the flaky-test investigation and this report. Design decisions were
+discussed and agreed jointly, and the work was done in shared sessions. Most commits were pushed from one member's
+account during these sessions; the later additions (the stock-dict isolation test and the report revision for joint
+authorship) were committed from Heval's account. Both members contributed equally, reviewed all tests and results,
+and can explain every part of the work.
 
 # 2. Introduction and setup
 
@@ -163,29 +199,11 @@ E   assert 7 == 6
 
 {{include:docs/04_coverage.md|# 7. Coverage measurement and interpretation}}
 
-![S06 — final coverage report (corrected code, full suite)](../evidence/screenshots/S06_final_coverage.png)
-
 {{include:docs/05_mutation.md|# 8. Mutation experiment}}
-
-![S14 — mutation round 1 and round 2 summaries](../evidence/screenshots/S14_mutation_summary.png)
 
 {{include:docs/06_ci.md|# 9. Continuous integration evidence}}
 
-![S07 — GitHub Actions run list: green → red → green](../evidence/screenshots/S07_actions_run_list.png)
-
-![S08 — Run 1 (green): job steps and pytest output](../evidence/screenshots/S08_ci_run1_green.png)
-
-![S09 — Run 2 (red): failing tests in the pytest step log](../evidence/screenshots/S09_ci_run2_red_log.png)
-
-![S10 — Run 3 (green after revert)](../evidence/screenshots/S10_ci_run3_green.png)
-
-![S11 — `coverage` artifact on the run summary page](../evidence/screenshots/S11_ci_artifact.png)
-
 {{include:docs/07_flaky.md|# 10. Flaky-test investigation}}
-
-![S12 — 10 shuffled runs before the repair](../evidence/screenshots/S12_flaky_before_10runs.png)
-
-![S13 — 10 shuffled runs after the repair](../evidence/screenshots/S13_flaky_after_10runs.png)
 
 # 11. Conclusion
 
@@ -275,3 +293,25 @@ The DOCX report is generated from `report/report.md` with `python tools/build_re
 | `evidence/10_flaky_before.txt`, `11_flaky_after.txt`, `12_main_suite_order_check.txt` | flaky-test investigation |
 | `evidence/screenshots/` | S01–S14 |
 | `evidence/troubleshooting.md` | Appendix A |
+
+# Appendix C — Compliance with the project brief
+
+| Brief requirement | Where addressed | Status |
+|---|---|---|
+| Baseline preserved in an initial commit (incl. `.github`), baseline results recorded | Section 3, Figures 1–4, 7 | ✓ |
+| Equivalence partitions and boundary values (valid and invalid) | 4.2, 4.3 | ✓ |
+| Complete and reduced decision tables for discount and shipping, don't-care symbols, justified reductions, negative subtotal separate | 4.4, 4.5 | ✓ |
+| State-transition table incl. invalid transitions | 4.6 | ✓ |
+| pytest tests: meaningful assertions, `pytest.raises`, independent fixtures, mapping to requirements | Section 5 | ✓ |
+| All failures recorded before fixing; defect reports (requirement, test, expected, actual, correction) | Section 6, Figures 5–6 | ✓ |
+| Each defect fixed in a separate commit; baseline still accessible | Section 6, Figure 7 | ✓ |
+| Statement and branch coverage before/after, calculated separately; missed outcomes and remaining gaps explained | 7.1–7.4 | ✓ |
+| ≥ 8 single-change mutants (relational, arithmetic, Boolean, constant), one at a time, restored | 8.1 (23 mutants) | ✓ |
+| Mutant table (ID, file/line, original/modified, outcome, classification, killing tests) | 8.2 | ✓ |
+| Starter vs expanded suite on the same mutants; mutation score; equivalent/invalid/timeout counted separately | 8.2, 8.4 | ✓ |
+| Additional tests for surviving non-equivalent mutants and repetition; coverage vs mutation explained | 8.3, 8.5 | ✓ (no survivors; round 2 repeated) |
+| CI workflow inspected (trigger, runner, Python, installation, tests, coverage, artifact) | 9.1 | ✓ |
+| Three CI runs: success, injected fault, restored | 9.2, Figures 11–15 | ✓ |
+| Flaky/order-dependent demo, cause, repair, ≥ 10 runs before and after, no unstable test left | Section 10 | ✓ |
+| Conclusion: most effective tests, coverage vs detection, CI, limitations | Section 11 | ✓ |
+| Names, student IDs, repository link, contribution statement, run instructions, troubleshooting | Cover, 1, 12, App. A | ✓ |

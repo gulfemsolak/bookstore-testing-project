@@ -1,16 +1,21 @@
----
-title: "Online Bookstore — Test Engineering Project Report"
-subtitle: "Software Testing — joint project"
-author: "Gülfem Solak (230315011), Heval Söğüt (220315060)"
-date: "21 December 2026"
----
+::: {custom-style="Title"}
+![](img/logo.png){width=35%}
+:::
+
+::: {custom-style="Title"}
+Online Bookstore Project Report
+:::
+
+::: {custom-style="Subtitle"}
+Software Testing
+:::
 
 | | |
 |---|---|
-| **Students** | Gülfem Solak (230315011); Heval Söğüt (220315060) |
-| **Course** | Software Testing — Online Bookstore three-week test engineering project |
+| **Students** | Gülfem Solak, Heval Söğüt |
+| **Student IDs** | 230315011, 220315060 |
+| **Course** | Software Testing |
 | **Repository** | https://github.com/gulfemsolak/bookstore-testing-project (public; tags `baseline`, `fixed`) |
-| **Date** | 21 December 2026 |
 
 ```{=openxml}
 <w:p><w:r><w:br w:type="page"/></w:r></w:p>
@@ -24,11 +29,42 @@ date: "21 December 2026"
 <w:p><w:r><w:br w:type="page"/></w:r></w:p>
 ```
 
+# Executive summary
+
+This report documents a three-week test engineering project on the Online Bookstore Python application
+(`bookstore/pricing.py`, `bookstore/orders.py`). The functional requirements in the project brief were used as the
+test oracle. The supplied implementation was treated as a system under test, not as the specification.
+
+| Area | Result |
+|---|---|
+| Test design | 23 equivalence partitions, 20 boundary values and 5 special cases, complete and reduced decision tables for discount and shipping (8 → 4 rules each), 13-row state-transition table |
+| Test suite | 99 tests (97 new + 2 unchanged starter tests), every test mapped to a requirement; all 12 requirements and all 85 design IDs covered |
+| Defects | 6 failures on the original code → **3 real defects** (D1–D3) and 1 test error (TB1); each defect fixed in its own commit |
+| Coverage | Starter suite: statement **60.0 %**, branch **42.3 %**. Final suite: statement **100.0 %**, branch **100.0 %** |
+| Mutation | 23 mutants (1 equivalent). Mutation score: starter **13.6 %**, expanded **100.0 %** |
+| CI | 3 GitHub Actions runs recorded: green → red (injected fault, 4 failed) → green after revert |
+| Flaky test | Order-dependent demo: **1/10** runs passed before the repair, **10/10** after |
+
+Key findings:
+
+- Boundary-value and state-transition tests found all three defects. Equivalence-class tests with mid-range values
+  did not.
+- 100 % statement and branch coverage did not guarantee fault detection. The expanded suite reached 100 %/100 % on
+  the original code while 3 defects were present.
+- Mutation score separated the two suites far more clearly than coverage did (13.6 % vs 100 %).
+
+A checklist mapping every item of the brief to the section that addresses it is given in Appendix C.
+
 # 1. Contribution statement
 
-This is a joint project by Gülfem Solak and Heval Söğüt. It covers the test design (equivalence partitions,
-boundary values, decision tables, state-transition table), the test implementation, the defect analysis and fixes,
-the coverage and mutation experiments, the CI runs, the flaky-test investigation, and this report.
+This project was carried out jointly by Gülfem Solak (230315011) and Heval Söğüt (220315060). Both members worked
+together on every phase of the project: the test design (equivalence partitions, boundary values, decision tables
+and the state-transition table), the test implementation and traceability, the defect analysis and fixes, the
+coverage and mutation experiments, the CI runs, the flaky-test investigation and this report. Design decisions were
+discussed and agreed jointly, and the work was done in shared sessions. Most commits were pushed from one member's
+account during these sessions; the later additions (the stock-dict isolation test and the report revision for joint
+authorship) were committed from Heval's account. Both members contributed equally, reviewed all tests and results,
+and can explain every part of the work.
 
 # 2. Introduction and setup
 
@@ -86,13 +122,13 @@ TOTAL                      50     20     26     11    54%
 That is statement coverage 30/50 = 60.0 % and branch coverage 11/26 = 42.3 % (Section 7). The starter suite has no
 premium, coupon, express, invalid-input, shipping or cancellation test.
 
-![S01 — GitHub commits page with the baseline commit](../evidence/screenshots/S01_github_baseline_commit.png){width=100%}
+![Figure 1: GitHub commits page with the baseline commit (S01)](../evidence/screenshots/S01_github_baseline_commit.png){width=100%}
 
-![S01b — `baseline` tag on GitHub](../evidence/screenshots/S01b_github_baseline_tag.png){width=100%}
+![Figure 2: `baseline` tag on GitHub (S01b)](../evidence/screenshots/S01b_github_baseline_tag.png){width=100%}
 
-![S02a — baseline `pytest -v` (run in a clean worktree of the `baseline` commit)](../evidence/screenshots/S02a_baseline_pytest_v.png){width=100%}
+![Figure 3: Baseline `pytest -v` (run in a clean worktree of the `baseline` commit) (S02a)](../evidence/screenshots/S02a_baseline_pytest_v.png){width=100%}
 
-![S02 — baseline coverage report](../evidence/screenshots/S02_baseline_terminal.png){width=100%}
+![Figure 4: Baseline coverage report (S02)](../evidence/screenshots/S02_baseline_terminal.png){width=100%}
 
 # 4. Test design
 
@@ -104,7 +140,7 @@ All test cases in this document are derived **only from the functional requireme
 (REQ-P1…P5, REQ-O1…O7), i.e. black-box. The implementation was consulted only for the public interface
 (function names, parameters and the shape of a stored order record), never for expected values.
 
-### 0. Interface assumptions
+## 4.1 Interface assumptions
 
 | Item | Assumption (public interface) |
 |---|---|
@@ -113,7 +149,7 @@ All test cases in this document are derived **only from the functional requireme
 | `order_total(subtotal, premium, coupon, express)` | Returns subtotal − ⌊subtotal × rate / 100⌋ + shipping, in cents. |
 | `Bookstore(stock)` | `stock` is a dict SKU → nonnegative int. State is exposed via `.stock` and `.orders`. |
 | `place(order_id, sku, quantity, unit_price, premium=False, coupon=False, express=False)` | Order subtotal = `quantity × unit_price`. Returns the total. Stores `{'sku', 'quantity', 'total', 'status'}`. |
-| `ship(order_id)`, `cancel(order_id)` | Change the status as in the state table (Section 5). |
+| `ship(order_id)`, `cancel(order_id)` | Change the status as in the state-transition table below. |
 
 REQ-P1 ("negative subtotals raise `ValueError`") applies to **every** pricing function that receives a subtotal.
 
@@ -122,7 +158,7 @@ They are never computed with a formula copied from the code.
 
 ---
 
-### 1. Equivalence partitions
+## 4.2 Equivalence partitions
 
 | ID | Input | Partition | Valid? | Expected behaviour | Req |
 |---|---|---|---|---|---|
@@ -147,7 +183,7 @@ They are never computed with a formula copied from the code.
 | EP-I2 | order ID | already used (any status) | invalid | `ValueError`, no state change | REQ-O1, REQ-O2 |
 | EP-SK1 | SKU | exists in inventory | valid | order placed | REQ-O1 |
 | EP-SK2 | SKU | unknown | invalid | `ValueError`, no state change | REQ-O1, REQ-O2 |
-| EP-L1 | order ID for ship/cancel | known | valid | transition rules (Section 5) | REQ-O4–O6 |
+| EP-L1 | order ID for ship/cancel | known | valid | transition rules (state-transition table) | REQ-O4–O6 |
 | EP-L2 | order ID for ship/cancel | unknown | invalid | `KeyError` | REQ-O7 |
 
 Representative values (valid): subtotal 5 000 (EP-S2), 12 000 (EP-S3), 20 000 (EP-S4). Invalid: subtotal −500 (EP-S1),
@@ -155,9 +191,9 @@ quantity −1 (EP-Q1), unit price −100 (EP-U1).
 
 ---
 
-### 2. Boundary value analysis
+## 4.3 Boundary value analysis
 
-#### 2.1 Subtotal (pricing)
+### 4.3.1 Subtotal (pricing)
 
 | ID | Subtotal | Flags (premium, coupon, express) | Rate | Discount | Shipping | Total | Boundary / req |
 |---|---|---|---|---|---|---|---|
@@ -174,7 +210,7 @@ quantity −1 (EP-Q1), unit price −100 (EP-U1).
 | BV-08b | 15 000 | (T, F, F) | 15 | 2 250 | 0 | 12 750 | on 15 000, premium |
 | BV-09 | 15 001 | (F, F, F) | 0 | 0 | 0 | 15 001 | above 15 000 |
 
-#### 2.2 Order inputs (inventory: `BOOK-A` stock 10, `BOOK-Z` stock 0)
+### 4.3.2 Order inputs (inventory: `BOOK-A` stock 10, `BOOK-Z` stock 0)
 
 | ID | Input | Value | Expected | Req |
 |---|---|---|---|---|
@@ -187,7 +223,7 @@ quantity −1 (EP-Q1), unit price −100 (EP-U1).
 | BV-16 | unit price | 1 | placed; total = 1 − 0 + 1 000 = 1 001 | REQ-O1, O3 |
 | BV-17 | stock | 0 (`BOOK-Z`), quantity 1 | `ValueError`, unchanged | REQ-O1, O2 |
 
-#### 2.3 Special cases
+### 4.3.3 Special cases
 
 | ID | Case | Expected | Req |
 |---|---|---|---|
@@ -199,11 +235,11 @@ quantity −1 (EP-Q1), unit price −100 (EP-U1).
 
 ---
 
-### 3. Decision table — discount (subtotal ≥ 0)
+## 4.4 Decision table — discount (subtotal ≥ 0)
 
 Conditions: **C1** subtotal ≥ 10 000, **C2** premium, **C3** coupon. Action: discount rate.
 
-#### 3.1 Complete table (2³ = 8 rules)
+### 4.4.1 Complete table (2³ = 8 rules)
 
 | Rule | DTD-R1 | DTD-R2 | DTD-R3 | DTD-R4 | DTD-R5 | DTD-R6 | DTD-R7 | DTD-R8 |
 |---|---|---|---|---|---|---|---|---|
@@ -217,7 +253,7 @@ Conditions: **C1** subtotal ≥ 10 000, **C2** premium, **C3** coupon. Action: d
 Expected totals: R1/R2 12 000 − 1 800 + 500; R3 12 000 − 600 + 1 000; R4 12 000 + 1 000; R5/R6 5 000 − 500 + 500;
 R7 5 000 − 250 + 1 000; R8 5 000 + 1 000.
 
-#### 3.2 Reduced table (`–` = don't care)
+### 4.4.2 Reduced table (`–` = don't care)
 
 | Rule | DTD-M1 | DTD-M2 | DTD-M3 | DTD-M4 |
 |---|---|---|---|---|
@@ -241,11 +277,11 @@ rule and its reduced rule (e.g. `DTD-R1-M1`), so the merges can be checked again
 
 ---
 
-### 4. Decision table — shipping (subtotal ≥ 0)
+## 4.5 Decision table — shipping (subtotal ≥ 0)
 
 Conditions: **C1** subtotal ≥ 15 000, **C2** premium, **C3** express. Action: shipping fee.
 
-#### 4.1 Complete table
+### 4.5.1 Complete table
 
 | Rule | DTS-R1 | DTS-R2 | DTS-R3 | DTS-R4 | DTS-R5 | DTS-R6 | DTS-R7 | DTS-R8 |
 |---|---|---|---|---|---|---|---|---|
@@ -258,7 +294,7 @@ Conditions: **C1** subtotal ≥ 15 000, **C2** premium, **C3** express. Action: 
 
 Expected totals: R1/R2 20 000 − 3 000; R3/R4 20 000; R5/R6 8 000 − 800 + 500; R7 8 000 + 1 500; R8 8 000 + 1 000.
 
-#### 4.2 Reduced table
+### 4.5.2 Reduced table
 
 | Rule | DTS-M1 | DTS-M2 | DTS-M3 | DTS-M4 |
 |---|---|---|---|---|
@@ -278,7 +314,7 @@ Justification:
 
 ---
 
-### 5. State-transition table — order lifecycle
+## 4.6 State-transition table — order lifecycle
 
 States: **NONE** (the order ID is unknown), **PLACED**, **SHIPPED**, **CANCELLED**. Events: `place`, `ship`, `cancel`.
 *q* = the order's quantity.
@@ -316,7 +352,7 @@ stateDiagram-v2
 
 ---
 
-### 6. Mapping to tests
+## 4.7 Mapping to tests
 
 Each ID above (EP-*, BV-*, SC-*, DTD-*, DTS-*, ST-*) appears in the parametrize id or the docstring of at least one
 test. `tools/traceability.py` extracts these IDs from the collected tests and writes `docs/02_traceability.md`.
@@ -397,9 +433,9 @@ tests/test_lifecycle.py::test_cancel_restores_only_that_orders_quantity
 E   assert 7 == 6
 ```
 
-![S03 — expanded suite on the original code: 6 failed, 92 passed](../evidence/screenshots/S03_expanded_failures_original.png){width=100%}
+![Figure 5: Expanded suite on the original code: 6 failed, 92 passed (S03)](../evidence/screenshots/S03_expanded_failures_original.png){width=100%}
 
-![S03b — the same failures detected by CI when the expanded suite was pushed](../evidence/screenshots/S03b_ci_expanded_on_original_red.png){width=100%}
+![Figure 6: The same failures detected by CI when the expanded suite was pushed (S03b)](../evidence/screenshots/S03b_ci_expanded_on_original_red.png){width=100%}
 
 
 The expanded suite (commit `b086b8e`) was run against the **original** implementation (tag `baseline`, `bookstore/`
@@ -428,7 +464,7 @@ Progress (all raw outputs are in `evidence/`):
 
 ---
 
-### D1 — Premium 15 % discount not applied at exactly 10 000 cents
+## D1 — Premium 15 % discount not applied at exactly 10 000 cents
 
 | Field | Value |
 |---|---|
@@ -445,7 +481,7 @@ Progress (all raw outputs are in `evidence/`):
 The starter suite could not find D1 because it has no premium test. Equivalence-class tests with a
 mid-range value (e.g. 12 000) would also pass. Only the boundary value BV-05 exposes the defect.
 
-### D2 — Ordering exactly the available stock is rejected
+## D2 — Ordering exactly the available stock is rejected
 
 | Field | Value |
 |---|---|
@@ -462,7 +498,7 @@ mid-range value (e.g. 12 000) would also pass. Only the boundary value BV-05 exp
 Found by the boundary values BV-13 (quantity = stock) and by taking the *remaining* stock with a second order.
 BV-12 (stock − 1) and BV-14 (stock + 1) pass on the original code, so only the "on" point detects the defect.
 
-### D3 — A SHIPPED order can be cancelled (and its stock restored)
+## D3 — A SHIPPED order can be cancelled (and its stock restored)
 
 | Field | Value |
 |---|---|
@@ -481,7 +517,7 @@ have exercised this (state, event) pair.
 
 ---
 
-### TB1 — Test error (not a defect): wrong hand-calculated expected value
+## TB1 — Test error (not a defect): wrong hand-calculated expected value
 
 | Field | Value |
 |---|---|
@@ -491,9 +527,9 @@ have exercised this (state, event) pair.
 | Correction | Expected value changed to 7, with a comment that 3 (nothing restored) and 10 (both restored) are the wrong outcomes this test distinguishes. The assertion is **not** weakened: it is still an exact value. |
 | Commit | `2d7028e` — made **before** any implementation fix, so it cannot have been adjusted to fit a fix |
 
-![S04 — `git log --oneline --decorate`: separate fix commits and tags](../evidence/screenshots/S04_git_log_fix_commits.png){width=100%}
+![Figure 7: `git log --oneline --decorate`: separate fix commits and tags (S04)](../evidence/screenshots/S04_git_log_fix_commits.png){width=100%}
 
-![S05 — final suite: 98 passed](../evidence/screenshots/S05_final_all_pass.png){width=100%}
+![Figure 8: Final suite: 98 passed (S05)](../evidence/screenshots/S05_final_all_pass.png){width=100%}
 
 # 7. Coverage measurement and interpretation
 
@@ -501,7 +537,7 @@ All numbers below come from `coverage.xml` files produced by pytest-cov 7.1.0 / 
 coverage enabled (`--cov=bookstore --cov-branch`). They were recomputed with `tools/coverage_calc.py`
 (output: `evidence/05b_coverage_calc.txt`).
 
-### 1. Formulas
+## 7.1 Formulas
 
 - **Statement coverage** = covered statements / executable statements = `lines-covered / lines-valid`
 - **Branch coverage** = covered branch outcomes / all branch outcomes = `branches-covered / branches-valid`.
@@ -514,7 +550,7 @@ coverage enabled (`--cov=bookstore --cov-branch`). They were recomputed with `to
   outcomes. For example, the baseline shows `BrPart 11`, but 15 outcomes are missed (some decisions miss both outcomes
   because the line is never reached).
 
-### 2. Before / after
+## 7.2 Before / after
 
 | # | Suite | Code | Statements | Statement % | Branches | Branch % | Combined ("Cover") | Evidence |
 |---|---|---|---|---|---|---|---|---|
@@ -533,7 +569,13 @@ Per file, starter suite (a and b are identical):
 The three corrections (D1–D3) changed operators inside existing conditions, not the control structure, so the
 number of statements and branches stayed at 50 / 26 and the starter suite's coverage did not change (a = b).
 
-### 3. What the starter suite missed
+Row c is the final measurement. The terminal report below shows `Miss = 0` and `BrPart = 0` for both files, i.e.
+all 50 statements and all 26 branch outcomes were executed (the XML counts are converted to percentages with
+`tools/coverage_calc.py`, `evidence/05b_coverage_calc.txt`):
+
+![Figure 9: Final coverage report (corrected code, full suite) (S06)](../evidence/screenshots/S06_final_coverage.png){width=100%}
+
+## 7.3 What the starter suite missed
 
 Missing lines from `term-missing` (baseline): `orders.py 11, 13, 15, 23-26, 29-33` and
 `pricing.py 3, 5, 7, 9, 15, 17, 19, 21`. Missed branch outcomes come from the `missing-branches` attributes in
@@ -558,7 +600,7 @@ Missing lines from `term-missing` (baseline): `orders.py 11, 13, 15, 23-26, 29-3
 
 Total missed: 7 outcomes in `orders.py` + 8 in `pricing.py` = 15 = 26 − 11.
 
-### 4. Targeted tests and remaining gaps
+## 7.4 Targeted tests and remaining gaps
 
 No test had to be added *for coverage*. The suite designed from the requirements (EP, BVA, both decision tables
 and the state table) already reached 100 % statement and 100 % branch coverage on the **original** code, before any
@@ -566,7 +608,7 @@ fix. Every missed outcome above maps to a design row that was written independen
 shows the design is complete with respect to the code's decisions. **There are no remaining gaps** in the final
 measurement (c): 0 missing lines, 0 partial branches.
 
-### 5. Interpretation: coverage is not fault detection
+## 7.5 Interpretation: coverage is not fault detection
 
 - The expanded suite reached **100 % / 100 %** on the original code while **6 tests failed** and 3 defects were
   present. Coverage measures what was *executed*, not what was *checked*.
@@ -581,11 +623,9 @@ measurement (c): 0 missing lines, 0 partial branches.
   coverage still does not show that the **conditions** are correct. The mutation experiment (`05_mutation.md`)
   measures this directly.
 
-![S06 — final coverage report (corrected code, full suite)](../evidence/screenshots/S06_final_coverage.png){width=100%}
-
 # 8. Mutation experiment
 
-### 1. Setup
+## 8.1 Setup
 
 | Item | Value |
 |---|---|
@@ -616,7 +656,7 @@ A survivor is classified **equivalent** only when the mutant carries a written s
 **Mutation score** = killed / (killed + non-equivalent survived) × 100. Equivalent, invalid and timeout mutants
 are reported separately and excluded.
 
-### 2. Results — round 1 (`mutation/results_round1.md`, `evidence/06_mutation_round1.txt`)
+## 8.2 Results — round 1 (`mutation/results_round1.md`, `evidence/06_mutation_round1.txt`)
 
 | ID | Operator | Location | Original → mutated | Line run by starter | Starter | Full | # killing tests (full) |
 |---|---|---|---|---|---|---|---|
@@ -661,14 +701,19 @@ The killing test **node ids** for every mutant are listed in `mutation/results_r
 | M05 (starter) | `tests/test_starter.py::test_standard_shipping` |
 | M17, M19 (starter) | `tests/test_starter.py::test_order_reduces_stock` |
 
-#### Scores
+### Scores
 
 | Suite | Killed | Survived (non-eq.) | Equivalent | Invalid | Timeout | Mutation score |
 |---|---|---|---|---|---|---|
 | Starter (2 tests) | 3 | 19 | 1 | 0 | 0 | 3 / (3 + 19) = **13.6 %** |
 | Full (98 tests) | 22 | 0 | 1 | 0 | 0 | 22 / (22 + 0) = **100.0 %** |
 
-#### Equivalent mutant M23
+The summary lines printed by `mutation/run_mutation.py` are shown below for both rounds. The counts and scores
+in the table above are taken from these lines (round 2 is discussed under "Round 2" below):
+
+![Figure 10: Mutation round 1 and round 2 summaries (S14)](../evidence/screenshots/S14_mutation_summary.png){width=100%}
+
+### Equivalent mutant M23
 
 `if coupon:` → `if coupon or premium:` (pricing.py:8). Line 8 is reachable **only when `premium` is False**: for
 every premium customer, line 4 returns 15 or line 6 returns 10 first. So at line 8, `coupon or premium` evaluates to
@@ -676,7 +721,7 @@ every premium customer, line 4 returns 15 or line 6 returns 10 first. So at line
 original. It survived both suites in both rounds, which is consistent with this argument. If any test had killed
 it, the justification would have been proven wrong.
 
-### 3. Round 2
+## 8.3 Round 2
 
 Step 6 of the plan says: add targeted tests for every **non-equivalent survivor of the full suite** and rerun.
 Round 1 left **no** such survivor (0 survived, 1 equivalent), so **no targeted test was required and none was
@@ -692,7 +737,7 @@ Weak spots, although nothing survived: M13 and M15 are each killed by **one** te
 two boundary cases would let both mutants survive. This is evidence that the BVA "on/zero" values carry real
 fault-detection weight and are not redundant with the EP representatives (quantity −1, price −100).
 
-### 4. Starter vs expanded suite
+## 8.4 Starter vs expanded suite
 
 | Operator | Mutants | Starter killed | Full killed |
 |---|---|---|---|
@@ -709,7 +754,7 @@ fault-detection weight and are not redundant with the EP representatives (quanti
 - The starter suite kills only mutants that change something its two assertions check directly: the standard
   shipping fee (M05) and the stock after one order (M17, M19).
 
-### 5. Coverage vs mutation score
+## 8.5 Coverage vs mutation score
 
 | Suite | Statement cov. | Branch cov. | Mutation score |
 |---|---|---|---|
@@ -739,11 +784,9 @@ is wrong**. They are different properties:
   requirements do not specify the error messages or whether the constructor copies its argument.
 - A 100 % score means only that *these* mutants are detected. It does not prove the code correct.
 
-![S14 — mutation round 1 and round 2 summaries](../evidence/screenshots/S14_mutation_summary.png){width=100%}
-
 # 9. Continuous integration evidence
 
-### 1. Workflow inspection (`.github/workflows/tests.yml`)
+## 9.1 Workflow inspection (`.github/workflows/tests.yml`)
 
 The workflow is used **unchanged** from the starter project (`git diff baseline HEAD -- .github/` is empty). It
 worked as supplied, so there was no reason to modify it.
@@ -783,7 +826,7 @@ Notes and limitations:
 - Version ranges in `requirements.txt` are not pinned exactly, so CI could pick up a newer pytest/pytest-cov
   than the one used locally (pytest 8.4.2, pytest-cov 7.1.0).
 
-### 2. CI runs
+## 9.2 CI runs
 
 | Run | Purpose | Commit | Result | Run URL | Evidence |
 |---|---|---|---|---|---|
@@ -791,13 +834,30 @@ Notes and limitations:
 | 2 | Temporary injected fault: free-shipping threshold `>= 15000` → `>= 20000` (`pricing.py:16`) | `2734ba1` | ❌ failure, **4 failed, 94 passed**, exit code 1 | https://github.com/gulfemsolak/bookstore-testing-project/actions/runs/46462406471 | `evidence/08_ci_run2_failed.txt`, S09 |
 | 3 | Fault reverted with `git revert` | `7afc9d3` | ✅ success, 98 passed, coverage 100 % | https://github.com/gulfemsolak/bookstore-testing-project/actions/runs/46462537020 | `evidence/09_ci_run3.txt`, S10 |
 
-Run list (green → red → green): screenshot S07.
+The Actions run list shows the three runs in order: green (Run 1), red (Run 2, injected fault) and green again
+(Run 3, after the revert):
 
-#### Run 2 in detail
+![Figure 11: GitHub Actions run list: green → red → green (S07)](../evidence/screenshots/S07_actions_run_list.png){width=100%}
+
+**Run 1.** The log of the pytest step of the successful run ends with the coverage table (50 statements,
+26 branches, 0 missed, 100 %) on Linux with Python 3.12.16, and the summary line `98 passed`:
+
+![Figure 12: Run 1 (green): pytest step log with coverage and 98 passed (S08)](../evidence/screenshots/S08_ci_run1_green.png){width=100%}
+
+The run summary page shows the status *Success* and the `coverage` artifact uploaded by the last step. The
+warning annotation is the Node.js 20 deprecation notice explained at the end of this section:
+
+![Figure 13: `coverage` artifact on the run summary page (S11)](../evidence/screenshots/S11_ci_artifact.png){width=100%}
+
+### Run 2 in detail
 
 The injected fault was chosen as a realistic regression: someone changes a business constant without updating
 the requirement. The failed log (`gh run view --log-failed`) shows exactly the tests designed for the 15 000
-boundary:
+boundary. The red log of Run 2 is shown below:
+
+![Figure 14: Run 2 (red): failing tests in the pytest step log (S09)](../evidence/screenshots/S09_ci_run2_red_log.png){width=100%}
+
+The four failing tests and their messages:
 
 | Failing test | CI message | Design ID |
 |---|---|---|
@@ -813,8 +873,11 @@ shipping test uses 5 000. The `coverage` artifact was uploaded for the failed ru
 
 Before pushing, the fault was confirmed locally (`4 failed, 94 passed`). After `git revert`,
 `git diff fixed HEAD -- bookstore/` was empty and the local suite passed (`98 passed`) before Run 3 was pushed.
+Run 3 is green again, which confirms the restored code:
 
-#### Environment observed in CI
+![Figure 15: Run 3 (green after revert) (S10)](../evidence/screenshots/S10_ci_run3_green.png){width=100%}
+
+### Environment observed in CI
 
 - `ubuntu-latest`, Python **3.12.16** (local: 3.12.15). pytest 8.4.2, pytest-cov 7.1.0 and coverage 7.18.0 were
   installed, the same versions as locally.
@@ -829,23 +892,13 @@ Earlier runs, for context (not part of the 3-run demonstration):
 - All pushes after the fixes (`f8c83a9`, `2ad2b32`, `b9994aa`) passed.
 - Pushing the tags `baseline` and `fixed` also triggered runs (tag pushes are `push` events); both passed.
 
-![S07 — GitHub Actions run list: green → red → green](../evidence/screenshots/S07_actions_run_list.png){width=100%}
-
-![S08 — Run 1 (green): job steps and pytest output](../evidence/screenshots/S08_ci_run1_green.png){width=100%}
-
-![S09 — Run 2 (red): failing tests in the pytest step log](../evidence/screenshots/S09_ci_run2_red_log.png){width=100%}
-
-![S10 — Run 3 (green after revert)](../evidence/screenshots/S10_ci_run3_green.png){width=100%}
-
-![S11 — `coverage` artifact on the run summary page](../evidence/screenshots/S11_ci_artifact.png){width=100%}
-
 # 10. Flaky-test investigation
 
 Files: `flaky_demo/test_flaky_before.py`, `flaky_demo/test_flaky_after.py`, `flaky_demo/run_repeated.py`.
 `flaky_demo/` is **not** part of the main suite: `pytest.ini` sets `testpaths = tests`, so neither a local
 `python -m pytest` nor the CI workflow collects it. The deliberately flaky file never affects `main` or CI.
 
-### 1. The flaky tests and their cause
+## 10.1 The flaky tests and their cause
 
 `test_flaky_before.py` creates **one module-level `Bookstore({"BOOK-A": 3})`** shared by three tests:
 
@@ -872,7 +925,7 @@ So only 2 of 6 orders pass. The default file order (I → P → C) happens to be
 **always passes**, which is why order-dependent tests stay hidden until the order changes (a new test is added,
 tests are run in parallel, run with `-k`, or with a random-order plugin).
 
-### 2. Detection
+## 10.2 Detection
 
 `run_repeated.py` collects the node ids and runs the file **10 times**. Each run uses a **shuffled order**
 (`random.Random(seed).shuffle`) with a logged seed (2027…2036, base seed 2026), so any run can be reproduced with
@@ -880,7 +933,7 @@ tests are run in parallel, run with `-k`, or with a random-order plugin).
 the `-v` output and asserts that it equals the requested order, so the "Execution order" column is verified, not
 assumed.
 
-#### Before the repair (`evidence/10_flaky_before.txt`)
+### Before the repair (`evidence/10_flaky_before.txt`)
 
 | Run | Seed | Execution order | Result | Failed tests |
 |---|---|---|---|---|
@@ -896,9 +949,12 @@ assumed.
 | 10 | 2036 | cancel_order → place_order → initial_stock_available | FAIL | cancel_order, initial_stock_available |
 
 **1 / 10 runs passed, 9 / 10 failed**, across 5 distinct orders. Every observed result matches the theoretical
-table above. The second passing order (P → C → I) was not drawn by these seeds.
+table above. The second passing order (P → C → I) was not drawn by these seeds. The terminal output of the
+10 runs before the repair:
 
-### 3. Repair
+![Figure 16: 10 shuffled runs before the repair (S12)](../evidence/screenshots/S12_flaky_before_10runs.png){width=100%}
+
+## 10.3 Repair
 
 `test_flaky_after.py` keeps the **same three checks and the same assertions**. Two things change:
 
@@ -910,7 +966,7 @@ table above. The second passing order (P → C → I) was not drawn by these see
 The tests are not deleted, skipped, retried or weakened. The repair removes the cause (shared state). It does not
 hide the symptom.
 
-#### After the repair (`evidence/11_flaky_after.txt`, same seeds and therefore the same orders)
+### After the repair (`evidence/11_flaky_after.txt`, same seeds and therefore the same orders)
 
 | Run | Seed | Execution order | Result | Failed tests |
 |---|---|---|---|---|
@@ -925,9 +981,12 @@ hide the symptom.
 | 9 | 2035 | cancel_order → initial_stock_available → place_order | PASS | — |
 | 10 | 2036 | cancel_order → place_order → initial_stock_available | PASS | — |
 
-**10 / 10 runs passed**, including every order that failed before.
+**10 / 10 runs passed**, including every order that failed before. The terminal output of the same 10 runs
+after the repair:
 
-### 4. Why no unstable test remains in the final suite
+![Figure 17: 10 shuffled runs after the repair (S13)](../evidence/screenshots/S13_flaky_after_10runs.png){width=100%}
+
+## 10.4 Why no unstable test remains in the final suite
 
 - **Design rule.** Every test in `tests/` gets its `Bookstore` from the function-scoped `shop` fixture in
   `tests/conftest.py` (or builds its own). There is no module- or session-level mutable object. Parametrize data
@@ -941,10 +1000,6 @@ hide the symptom.
   tests for all 23 mutants (see `05_mutation.md`).
 - **CI.** Every push after the fixes, except the intentional fault in Run 2, was green on a fresh runner.
 - The flaky example itself is kept only in `flaky_demo/`, outside `testpaths`, as documentation.
-
-![S12 — 10 shuffled runs before the repair](../evidence/screenshots/S12_flaky_before_10runs.png){width=100%}
-
-![S13 — 10 shuffled runs after the repair](../evidence/screenshots/S13_flaky_after_10runs.png){width=100%}
 
 # 11. Conclusion
 
@@ -1050,3 +1105,25 @@ silently. Where a run was repeated, the earlier output is kept in `evidence/`.
 | `evidence/10_flaky_before.txt`, `11_flaky_after.txt`, `12_main_suite_order_check.txt` | flaky-test investigation |
 | `evidence/screenshots/` | S01–S14 |
 | `evidence/troubleshooting.md` | Appendix A |
+
+# Appendix C — Compliance with the project brief
+
+| Brief requirement | Where addressed | Status |
+|---|---|---|
+| Baseline preserved in an initial commit (incl. `.github`), baseline results recorded | Section 3, Figures 1–4, 7 | ✓ |
+| Equivalence partitions and boundary values (valid and invalid) | 4.2, 4.3 | ✓ |
+| Complete and reduced decision tables for discount and shipping, don't-care symbols, justified reductions, negative subtotal separate | 4.4, 4.5 | ✓ |
+| State-transition table incl. invalid transitions | 4.6 | ✓ |
+| pytest tests: meaningful assertions, `pytest.raises`, independent fixtures, mapping to requirements | Section 5 | ✓ |
+| All failures recorded before fixing; defect reports (requirement, test, expected, actual, correction) | Section 6, Figures 5–6 | ✓ |
+| Each defect fixed in a separate commit; baseline still accessible | Section 6, Figure 7 | ✓ |
+| Statement and branch coverage before/after, calculated separately; missed outcomes and remaining gaps explained | 7.1–7.4 | ✓ |
+| ≥ 8 single-change mutants (relational, arithmetic, Boolean, constant), one at a time, restored | 8.1 (23 mutants) | ✓ |
+| Mutant table (ID, file/line, original/modified, outcome, classification, killing tests) | 8.2 | ✓ |
+| Starter vs expanded suite on the same mutants; mutation score; equivalent/invalid/timeout counted separately | 8.2, 8.4 | ✓ |
+| Additional tests for surviving non-equivalent mutants and repetition; coverage vs mutation explained | 8.3, 8.5 | ✓ (no survivors; round 2 repeated) |
+| CI workflow inspected (trigger, runner, Python, installation, tests, coverage, artifact) | 9.1 | ✓ |
+| Three CI runs: success, injected fault, restored | 9.2, Figures 11–15 | ✓ |
+| Flaky/order-dependent demo, cause, repair, ≥ 10 runs before and after, no unstable test left | Section 10 | ✓ |
+| Conclusion: most effective tests, coverage vs detection, CI, limitations | Section 11 | ✓ |
+| Names, student IDs, repository link, contribution statement, run instructions, troubleshooting | Cover, 1, 12, App. A | ✓ |
