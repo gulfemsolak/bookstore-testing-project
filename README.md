@@ -4,7 +4,7 @@ Systematic testing of a small Python bookstore (pricing + order lifecycle): blac
 decision tables, state-transition table), defect discovery and correction, coverage, a mutation experiment,
 CI on GitHub Actions and a flaky-test investigation.
 
-Author: Gülfem Solak (230315011), individual project.
+Authors: Gülfem Solak (230315011) and Heval Söğüt (220315060), joint project.
 Repository: https://github.com/gulfemsolak/bookstore-testing-project (tags: `baseline` = untouched starter code,
 `fixed` = corrected code).
 
@@ -21,7 +21,7 @@ python -m pip install -r requirements.txt
 ## Running the tests
 
 ```bash
-python -m pytest -v                                                   # full suite (98 tests)
+python -m pytest -v                                                   # full suite (99 tests)
 python -m pytest tests/test_starter.py -v                             # original starter tests only
 python -m pytest -m "req" -v                                          # tests tagged with a requirement
 python -m pytest --cov=bookstore --cov-branch --cov-report=term-missing --cov-report=xml --cov-report=html

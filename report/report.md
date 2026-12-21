@@ -1,21 +1,20 @@
 ---
 title: "Online Bookstore — Test Engineering Project Report"
-subtitle: "Software Testing — individual project"
-author: "Gülfem Solak — Student ID 230315011"
-date: "30 November 2026"
+subtitle: "Software Testing — joint project"
+author: "Gülfem Solak (230315011), Heval Söğüt (220315060)"
+date: "21 December 2026"
 ---
 
 | | |
 |---|---|
-| **Name** | Gülfem Solak |
-| **Student ID** | 230315011 |
+| **Students** | Gülfem Solak (230315011); Heval Söğüt (220315060) |
 | **Course** | Software Testing — Online Bookstore three-week test engineering project |
-| **Repository** | https://github.com/gulfemsolak/bookstore-testing-project (private; tags `baseline`, `fixed`) |
-| **Date** | 30 November 2026 |
+| **Repository** | https://github.com/gulfemsolak/bookstore-testing-project (public; tags `baseline`, `fixed`) |
+| **Date** | 21 December 2026 |
 
 # 1. Contribution statement
 
-This is an individual project. All work was done by Gülfem Solak: the test design (equivalence partitions,
+This is a joint project by Gülfem Solak and Heval Söğüt. It covers the test design (equivalence partitions,
 boundary values, decision tables, state-transition table), the test implementation, the defect analysis and fixes,
 the coverage and mutation experiments, the CI runs, the flaky-test investigation, and this report.
 
@@ -100,7 +99,8 @@ parameters, shape of a stored order) was taken from the code. Expected values ar
 - `tests/test_starter.py`: left unchanged.
 
 **Conventions.**
-- **Independence.** `tests/conftest.py` gives every test a **fresh** `Bookstore` (BOOK-A 10, BOOK-B 3, BOOK-Z 0).
+- **Independence.** `tests/conftest.py` gives each test a **fresh** `Bookstore` (BOOK-A 10, BOOK-B 3, BOOK-Z 0);
+  one test builds its own.
   No mutable state is shared, so any test order gives the same result (Section 10).
 - **Readable ids.** `pytest.mark.parametrize` ids carry the design IDs, e.g. `DTD-R3-M3-nonpremium-ge10000-coupon`,
   `BV-13-qty-equals-stock`, `ST-09-shipped-cancel`.
@@ -115,8 +115,13 @@ parameters, shape of a stored order) was taken from the code. Expected values ar
   and writes `docs/02_traceability.md`. That file also lists every design ID in the design document that **no**
   test references. The result is **none**.
 
-**Result:** 98 collected tests (96 tagged + 2 unchanged starter tests). All 12 requirements and all 85 design IDs
+**Result:** 99 collected tests (97 tagged + 2 unchanged starter tests). All 12 requirements and all 85 design IDs
 are covered.
+
+The 99th test, `test_store_does_not_modify_callers_stock_dict`, was added after the runs recorded in Sections 6–10,
+which therefore show 98 tests. It checks that placing an order does not change the stock dictionary passed in by the
+caller, and it fails if the `dict(stock)` copy in the constructor is removed. The brief does not state this behaviour
+explicitly, so it is a robustness check related to REQ-O3.
 
 {{traceability_summary}}
 
@@ -230,7 +235,7 @@ From the repository root (`bookstore_project/`), with Python 3.12:
 ```bash
 python3.12 -m venv .venv && source .venv/bin/activate
 python -m pip install -r requirements.txt
-python -m pytest -v                                         # 98 passed
+python -m pytest -v                                         # 99 passed
 python -m pytest --cov=bookstore --cov-branch --cov-report=term-missing --cov-report=xml
 python tools/coverage_calc.py coverage.xml                  # statement 50/50, branch 26/26
 bash tools/run_baseline.sh                                  # starter suite on tag `baseline`: 2 passed, 54 %
